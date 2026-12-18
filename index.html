@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Through Line">
+<meta name="theme-color" content="#0b1640">
+<title>Through Line</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root{
+    --bg:#0b1640; --bg2:#13225c; --card:#18296b; --line:#2b3f8c;
+    --gold:#f2c14e; --gold2:#ffd97a; --ink:#f4f6ff; --mute:#a9b4e0;
+    --good:#4cc38a; --mid:#f2c14e; --low:#f08c4a; --bad:#5a678f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 24px);
+    background:radial-gradient(120% 60% at 50% 0%, #1a2d78 0%, var(--bg) 60%)}
+  .wrap{max-width:520px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .brand{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:26px;letter-spacing:-.5px}
+  .brand span{color:var(--gold)}
+  .daylbl{font-size:13px;color:var(--mute);font-weight:600;text-align:right}
+  .days{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto}
+  .days button{flex:1;min-width:42px;padding:8px 0;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);font:600 13px Inter;cursor:pointer}
+  .days button.on{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+  .days button.done:not(.on){color:var(--ink);border-color:var(--good)}
+  .trail{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px;min-height:28px}
+  .chip{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--bg2);border:1px solid var(--line)}
+  .chip.s3{border-color:var(--good)} .chip.s2{border-color:var(--mid)} .chip.s1{border-color:var(--low)} .chip.s0{border-color:var(--bad);color:var(--mute)}
+  .arrow{color:var(--gold);font-size:12px}
+  .pips{display:flex;gap:6px;margin-bottom:12px}
+  .pip{flex:1;height:6px;border-radius:3px;background:var(--line)}
+  .pip.cur{background:var(--gold2)}
+  .pip.s3{background:var(--good)} .pip.s2{background:var(--mid)} .pip.s1{background:var(--low)} .pip.s0{background:var(--bad)}
+  .card{background:linear-gradient(180deg,var(--card),#142361);border:1px solid var(--line);border-radius:18px;padding:22px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .meta{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:10px}
+  .clue{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:22px;line-height:1.35;text-transform:uppercase;letter-spacing:.2px}
+  .hint{margin-top:14px;padding:10px 12px;border-radius:10px;background:rgba(242,193,78,.12);border:1px dashed rgba(242,193,78,.5);font-size:15px;color:var(--gold2)}
+  .hint b{color:var(--gold)}
+  form{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+  input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0e1a4d;color:var(--ink);font:500 17px Inter;outline:none}
+  input:focus{border-color:var(--gold)}
+  .row{display:flex;gap:10px}
+  .btn{flex:1;padding:14px;border-radius:12px;border:0;font:700 16px Inter;cursor:pointer}
+  .btn.pri{background:var(--gold);color:var(--bg)}
+  .btn.sec{background:transparent;color:var(--mute);border:1px solid var(--line)}
+  .choices{margin-top:18px;display:grid;gap:10px}
+  .choices button{padding:14px;border-radius:12px;border:1px solid var(--line);background:#0e1a4d;color:var(--ink);font:600 16px Inter;text-align:left;cursor:pointer}
+  .choices button.right{background:var(--good);border-color:var(--good);color:#06221a}
+  .choices button.wrong{background:#5b2a3a;border-color:#a04a63}
+  .fb{margin-top:16px;font-size:16px;line-height:1.45}
+  .fb .ok{color:var(--good);font-weight:700}
+  .fb .no{color:#ff9db3;font-weight:700}
+  .fb .ans{font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:800;display:block;margin-top:4px}
+  .shake{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .end h2{font-family:Fraunces,Georgia,serif;font-size:26px;margin-bottom:4px}
+  .score{font-size:15px;color:var(--mute);margin-bottom:16px}
+  .score b{color:var(--gold);font-size:20px}
+  .path{list-style:none;position:relative;margin:8px 0 18px}
+  .path li{position:relative;padding:0 0 14px 26px}
+  .path li:before{content:"";position:absolute;left:7px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--gold)}
+  .path li:after{content:"";position:absolute;left:11px;top:18px;bottom:-2px;width:2px;background:var(--line)}
+  .path li:last-child:after{display:none}
+  .path li.s3:before{background:var(--good)} .path li.s2:before{background:var(--mid)} .path li.s1:before{background:var(--low)} .path li.s0:before{background:var(--bad)}
+  .path .pa{font-weight:700;font-size:16px}
+  .path .pc{font-size:13px;color:var(--mute);line-height:1.4;margin-top:2px}
+  .share{white-space:pre-wrap;font:500 15px/1.5 Inter;background:#0e1a4d;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;user-select:all;-webkit-user-select:all}
+  .legend{font-size:12.5px;color:var(--mute);margin-top:14px;line-height:1.6}
+  .note{font-size:12px;color:var(--mute);text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Through<span>·</span>Line</div>
+    <div class="daylbl" id="daylbl"></div>
+  </header>
+  <div class="days" id="days"></div>
+  <div class="trail" id="trail"></div>
+  <div class="pips" id="pips"></div>
+  <div id="main"></div>
+  <div class="legend">Scoring: 3 first try · 2 after hint · 1 multiple choice · 0 missed.<br>Spelling is forgiving, and “Who is…” / “What is…” is fine.</div>
+  <div class="note">Prototype · 7 chains</div>
+</div>
+
+<script>
+const CHAINS = [
+ { title:"From Lennon to Wonderland", clues:[
+  {a:"John Lennon", alt:["lennon"], c:"In 1980, this Beatle was shot outside the Dakota, his apartment building in New York City.", h:"He wrote “Imagine.”", m:["Paul McCartney","George Harrison","Ringo Starr"]},
+  {a:"Liverpool", c:"John Lennon was born in 1940 in this English port city on the River Mersey.", h:"Its football club plays at Anfield.", m:["Manchester","Bristol","Southampton"]},
+  {a:"Titanic", alt:["rms titanic"], c:"Though it sailed from Southampton, this doomed 1912 ocean liner had “Liverpool” painted on its stern as its home port.", h:"It struck an iceberg on its maiden voyage.", m:["Lusitania","Britannic","Queen Mary"]},
+  {a:"Belfast", c:"The Titanic was built at the Harland & Wolff shipyard in this city.", h:"It’s the capital of Northern Ireland.", m:["Glasgow","Dublin","Cork"]},
+  {a:"C. S. Lewis", alt:["cs lewis","lewis","clive staples lewis"], c:"This author of The Chronicles of Narnia was born in Belfast in 1898.", h:"His close friend J.R.R. Tolkien wrote The Lord of the Rings.", m:["J.R.R. Tolkien","C.S. Forester","Roald Dahl"]},
+  {a:"Oxford", alt:["oxford university","university of oxford"], c:"C.S. Lewis taught English at Magdalen College in this university city for nearly 30 years.", h:"Its great rival university is Cambridge.", m:["Cambridge","Durham","St Andrews"]},
+  {a:"Lewis Carroll", alt:["carroll","charles dodgson","charles lutwidge dodgson","dodgson"], c:"This pen name belonged to an Oxford mathematics lecturer who wrote about a girl who falls down a rabbit hole.", h:"His real name was Charles Dodgson.", m:["Edward Lear","Beatrix Potter","A.A. Milne"]}
+ ]},
+ { title:"From the Summit to Hogwarts", clues:[
+  {a:"Mount Everest", alt:["everest","mt everest","sagarmatha","chomolungma"], c:"At about 29,000 feet, this peak on the Nepal–Tibet border is Earth’s highest mountain above sea level.", h:"Nepalis call it Sagarmatha.", m:["K2","Kangchenjunga","Denali"]},
+  {a:"Edmund Hillary", alt:["hillary","sir edmund hillary"], c:"In 1953, this New Zealand beekeeper and Tenzing Norgay became the first confirmed climbers to reach Everest’s summit.", h:"His first name is Edmund.", m:["George Mallory","Reinhold Messner","Ernest Shackleton"]},
+  {a:"New Zealand", alt:["nz","aotearoa"], c:"Edmund Hillary’s face appears on the five-dollar banknote of this country, where he was born.", h:"Its Indigenous people are the Māori.", m:["Australia","Nepal","Canada"]},
+  {a:"Samoa", alt:["western samoa"], c:"New Zealand administered this Pacific island nation from 1914 until it became independent in 1962.", h:"Its capital is Apia.", m:["Tonga","Fiji","Cook Islands"]},
+  {a:"Robert Louis Stevenson", alt:["stevenson","rls","r l stevenson","robert stevenson"], c:"The author of Treasure Island spent his last years in Samoa, where people called him Tusitala, “teller of tales.”", h:"He also wrote Strange Case of Dr Jekyll and Mr Hyde.", m:["Herman Melville","Jack London","Arthur Conan Doyle"]},
+  {a:"Edinburgh", c:"Robert Louis Stevenson was born in 1850 in this Scottish capital.", h:"Its castle sits on an extinct volcano.", m:["Glasgow","Aberdeen","Dundee"]},
+  {a:"J. K. Rowling", alt:["jk rowling","rowling","joanne rowling"], c:"In 2007, this author finished the last book of her best-selling series in a suite at Edinburgh’s Balmoral Hotel.", h:"The series follows a boy wizard.", m:["Philip Pullman","Suzanne Collins","Stephenie Meyer"]}
+ ]},
+ { title:"From the Renaissance to a Burning River", clues:[
+  {a:"Leonardo da Vinci", alt:["leonardo","da vinci","davinci"], c:"This Renaissance artist and inventor painted The Last Supper on a monastery wall in Milan.", h:"His notebooks are full of designs for flying machines.", m:["Michelangelo","Raphael","Botticelli"]},
+  {a:"Mona Lisa", alt:["la gioconda","la joconde"], c:"Leonardo’s portrait of a Florentine woman became world-famous after it was stolen from its Paris museum in 1911.", h:"Her smile is famously hard to read.", m:["Lady with an Ermine","Girl with a Pearl Earring","The Birth of Venus"]},
+  {a:"The Louvre", alt:["louvre","musee du louvre","louvre museum"], c:"The Mona Lisa hangs behind bulletproof glass in this Paris museum, a former royal palace.", h:"It sits on the Right Bank of the Seine.", m:["Musée d’Orsay","Centre Pompidou","The Uffizi"]},
+  {a:"I. M. Pei", alt:["im pei","pei","ieoh ming pei"], c:"This Chinese American architect designed the glass pyramid that became the Louvre’s main entrance in 1989.", h:"His initials stand for Ieoh Ming.", m:["Frank Gehry","Zaha Hadid","Frank Lloyd Wright"]},
+  {a:"Rock and Roll Hall of Fame", alt:["rock & roll hall of fame","rock n roll hall of fame","rock hall","rock and roll hall of fame and museum"], c:"I.M. Pei also designed this glass-fronted music museum on the shore of Lake Erie, which opened in 1995.", h:"Elvis Presley was in its first class of inductees.", m:["Country Music Hall of Fame","Grand Ole Opry","Motown Museum"]},
+  {a:"Cleveland", c:"The Rock and Roll Hall of Fame is in this Ohio city.", h:"Its NBA team is the Cavaliers.", m:["Columbus","Cincinnati","Detroit"]},
+  {a:"Cuyahoga River", alt:["cuyahoga","the cuyahoga"], c:"A 1969 fire on this polluted river running through Cleveland helped spur the Clean Water Act.", h:"Its name is often said to mean “crooked river.”", m:["Ohio River","Hudson River","Chicago River"]}
+ ]},
+ { title:"From Pearl Harbor to “Waterloo”", clues:[
+  {a:"Pearl Harbor", c:"A surprise attack on this Hawaiian naval base on December 7, 1941, drew the United States into World War II.", h:"FDR called it “a date which will live in infamy.”", m:["Midway","Guadalcanal","Iwo Jima"]},
+  {a:"Oahu", alt:["o'ahu"], c:"Pearl Harbor is on this Hawaiian island, also home to Honolulu and Waikiki.", h:"Its nickname is “The Gathering Place.”", m:["Maui","Kauai","Molokai"]},
+  {a:"Barack Obama", alt:["obama"], c:"This U.S. president was born in Honolulu in 1961 and graduated from Oahu’s Punahou School.", h:"He was the 44th president.", m:["Bill Clinton","Joe Biden","Jimmy Carter"]},
+  {a:"Nobel Peace Prize", alt:["nobel prize","the nobel peace prize","nobel","peace prize"], c:"Barack Obama won this award in 2009, less than a year into his first term.", h:"It’s presented in Oslo, Norway.", m:["Congressional Gold Medal","Pulitzer Prize","Templeton Prize"]},
+  {a:"Alfred Nobel", alt:["nobel"], c:"The Peace Prize is named for this Swedish chemist and inventor of dynamite, who left his fortune to fund the awards.", h:"His first name is Alfred.", m:["Anders Celsius","Carl Linnaeus","Joseph Pulitzer"]},
+  {a:"Stockholm", c:"Alfred Nobel was born in 1833 in this city, where most Nobel Prizes are still handed out each December.", h:"It’s Sweden’s capital, spread across 14 islands.", m:["Oslo","Copenhagen","Gothenburg"]},
+  {a:"ABBA", c:"This Stockholm pop group won the 1974 Eurovision Song Contest with “Waterloo.”", h:"Its name comes from the members’ first initials.", m:["Roxette","Ace of Base","The Cardigans"]}
+ ]},
+ { title:"From Coffee to Chicken Wings", clues:[
+  {a:"Coffee", c:"Legend says an Ethiopian goatherd named Kaldi discovered this drink after his goats got frisky eating its red berries.", h:"Its two main species are arabica and robusta.", m:["Tea","Cocoa","Yerba mate"]},
+  {a:"Seattle", c:"Starbucks opened its first coffee shop in 1971 near Pike Place Market in this city.", h:"It’s the largest city in Washington state.", m:["Portland","San Francisco","Vancouver"]},
+  {a:"Jimi Hendrix", alt:["hendrix"], c:"Born in Seattle in 1942, this guitarist set his guitar on fire at the 1967 Monterey Pop Festival.", h:"He led the Experience.", m:["Eric Clapton","Jimmy Page","Carlos Santana"]},
+  {a:"Woodstock", alt:["woodstock festival"], c:"Jimi Hendrix closed this 1969 festival on a Monday morning with a howling “Star-Spangled Banner.”", h:"It was billed as “3 Days of Peace & Music.”", m:["Altamont","Monterey Pop","Isle of Wight Festival"]},
+  {a:"New York", alt:["new york state","ny"], c:"Woodstock wasn’t held in the town of Woodstock but on Max Yasgur’s dairy farm in Bethel, in this state.", h:"Its state motto is “Excelsior.”", m:["New Jersey","Pennsylvania","Vermont"]},
+  {a:"Erie Canal", alt:["the erie canal","erie"], c:"Opened in 1825, this waterway across New York State linked the Hudson River to the Great Lakes.", h:"It’s named for one of the Great Lakes.", m:["Panama Canal","Suez Canal","Welland Canal"]},
+  {a:"Buffalo", c:"Sitting at the Erie Canal’s western end made this city a boomtown; it later gave its name to a famous spicy chicken wing.", h:"Its NFL team is the Bills.", m:["Rochester","Syracuse","Albany"]}
+ ]},
+ { title:"From Gravity to Enigma", clues:[
+  {a:"Isaac Newton", alt:["newton","sir isaac newton"], c:"In 1687, this English scientist laid out his three laws of motion in the book Principia.", h:"The SI unit of force is named for him.", m:["Galileo Galilei","Johannes Kepler","Robert Hooke"]},
+  {a:"Apple", alt:["an apple","apples","apple tree"], c:"Newton said that watching one of these fall in his mother’s garden got him thinking about gravity.", h:"One a day supposedly keeps the doctor away.", m:["Pear","Acorn","Pinecone"]},
+  {a:"William Tell", alt:["tell","wilhelm tell"], c:"In legend, this Swiss marksman was forced to shoot an apple off his son’s head with a crossbow.", h:"Rossini wrote a famous overture about him.", m:["Robin Hood","Rob Roy","Arnold von Winkelried"]},
+  {a:"Switzerland", c:"William Tell is a folk hero of this country, whose square flag shows a white cross on red.", h:"Its capital is Bern.", m:["Austria","Liechtenstein","Belgium"]},
+  {a:"Albert Einstein", alt:["einstein"], c:"While working as a clerk at the Swiss patent office in Bern, this physicist published his special theory of relativity in 1905.", h:"E = mc².", m:["Max Planck","Niels Bohr","Erwin Schrödinger"]},
+  {a:"Princeton", alt:["princeton new jersey","princeton university","princeton nj"], c:"Einstein spent his last 22 years at the Institute for Advanced Study in this New Jersey town.", h:"Its Ivy League university’s mascot is a tiger.", m:["New Haven","Ithaca","Cambridge"]},
+  {a:"Alan Turing", alt:["turing"], c:"This British mathematician earned his PhD at Princeton in 1938, then helped break Germany’s Enigma code in World War II.", h:"A famous test of machine intelligence is named for him.", m:["Charles Babbage","John von Neumann","Ada Lovelace"]}
+ ]},
+ { title:"From the Pacific to Pop Art", clues:[
+  {a:"James Cook", alt:["captain cook","cook","captain james cook"], c:"This British navigator charted much of the Pacific and was killed at Kealakekua Bay, Hawaii, in 1779.", h:"He commanded HMS Endeavour.", m:["Ferdinand Magellan","Francis Drake","Abel Tasman"]},
+  {a:"Tahiti", c:"Captain Cook’s first Pacific voyage sailed to this island in 1769 to watch Venus pass across the face of the Sun.", h:"Its capital is Papeete.", m:["Fiji","Samoa","Tonga"]},
+  {a:"Paul Gauguin", alt:["gauguin"], c:"This French painter left Paris for Tahiti in 1891, painting island life in bold, flat colors.", h:"He was a stockbroker before painting full-time.", m:["Henri Matisse","Paul Cézanne","Claude Monet"]},
+  {a:"Vincent van Gogh", alt:["van gogh","vangogh","vincent"], c:"In 1888, Gauguin shared the “Yellow House” in Arles with this Dutch painter, a stay that ended with a quarrel and a severed ear.", h:"He painted Sunflowers.", m:["Rembrandt","Piet Mondrian","Johannes Vermeer"]},
+  {a:"The Starry Night", alt:["starry night"], c:"Van Gogh painted this swirling night sky in 1889, inspired by the view from his asylum window at Saint-Rémy.", h:"A crescent moon and a dark cypress tree appear in it.", m:["Café Terrace at Night","The Scream","Water Lilies"]},
+  {a:"Museum of Modern Art", alt:["moma","the museum of modern art","the moma"], c:"The Starry Night hangs in this New York museum, known by a four-letter nickname.", h:"It’s on West 53rd Street in Manhattan.", m:["The Met","The Guggenheim","The Whitney"]},
+  {a:"Andy Warhol", alt:["warhol"], c:"MoMA owns this pop artist’s 1962 work of 32 canvases, one for each Campbell’s soup flavor of the time.", h:"He said everyone would be world-famous for 15 minutes.", m:["Roy Lichtenstein","Keith Haring","Jasper Johns"]}
+ ]}
+];
+
+// ---------- storage (optional; works without it) ----------
+const KEY = "throughline-v1";
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) { store = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e) {} }
+
+// ---------- daily rotation ----------
+const START = new Date(2026, 10, 8); // Nov 8, 2026 = Day 1
+const todayIdx = (() => {
+  const now = new Date(); const t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const d = Math.round((t - START) / 86400000);
+  return ((d % CHAINS.length) + CHAINS.length) % CHAINS.length;
+})();
+let day = todayIdx;
+
+function state(){
+  if(!store[day]) store[day] = { i:0, stage:1, results:[], last:null, picked:null };
+  return store[day];
+}
+
+// ---------- lenient answer matching ----------
+function norm(s){
+  return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
+    .replace(/&/g," and ")
+    .replace(/^\s*(who|what|where)(\s*['’]s\s+|\s+(is|are|was|were)\s+)/,"")
+    .replace(/[^a-z0-9 ]/g," ")
+    .replace(/^\s*(the|a|an)\s+/,"")
+    .replace(/\s+/g,"").trim();
+}
+function lev(a,b){
+  const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+  // edit distance that counts swapped neighbours ("ie"/"ei") as one typo
+  const d=Array.from({length:m+1},(_,i)=>{const r=new Array(n+1).fill(0); r[0]=i; return r;});
+  for(let j=0;j<=n;j++) d[0][j]=j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++){
+    const cost=a[i-1]===b[j-1]?0:1;
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+cost);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
+  }
+  return d[m][n];
+}
+function isRight(input, clue){
+  const g = norm(input); if(!g) return false;
+  const targets = [clue.a, ...(clue.alt||[])].map(norm);
+  return targets.some(t => {
+    if (g === t) return true;
+    const tol = t.length <= 4 ? 0 : t.length <= 8 ? 1 : Math.floor(t.length * 0.2);
+    return lev(g, t) <= tol;
+  });
+}
+
+// ---------- rendering ----------
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function shuffledChoices(clue, seed){
+  const arr=[clue.a, ...clue.m];
+  let x = seed * 9301 + 49297;
+  for(let i=arr.length-1;i>0;i--){ x=(x*9301+49297)%233280; const j=Math.floor(x/233280*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  return arr;
+}
+
+function renderDays(){
+  $("days").innerHTML = CHAINS.map((c,k)=>{
+    const s=store[k]; const done = s && s.results.length===7;
+    return `<button class="${k===day?'on':''} ${done?'done':''}" data-k="${k}">${k===todayIdx?'Today':'Day '+(k+1)}</button>`;
+  }).join("");
+  [...$("days").children].forEach(b => b.onclick = () => { day = +b.dataset.k; render(); });
+  $("daylbl").textContent = "Day " + (day+1) + (day===todayIdx ? " · today" : "");
+}
+
+function renderTrail(){
+  const s=state(), ch=CHAINS[day].clues;
+  const parts = s.results.map((r,k)=>`<span class="chip s${r}">${esc(ch[k].a)}</span>`);
+  $("trail").innerHTML = parts.join('<span class="arrow">→</span>') + (s.results.length && s.results.length<7 ? '<span class="arrow">→</span><span class="chip">?</span>' : '');
+  $("pips").innerHTML = ch.map((_,k)=>{
+    const r=s.results[k]; return `<div class="pip ${r!==undefined?'s'+r:(k===s.i?'cur':'')}"></div>`;
+  }).join("");
+}
+
+function render(){
+  renderDays(); renderTrail();
+  const s=state();
+  if (s.results.length === 7 && !s.last) return renderEnd();
+  if (s.last) return renderFeedback();
+  const clue = CHAINS[day].clues[s.i];
+  let html = `<div class="card"><div class="meta">Clue ${s.i+1} of 7</div><div class="clue">${esc(clue.c)}</div>`;
+  if (s.stage >= 2) html += `<div class="hint"><b>Hint:</b> ${esc(clue.h)}</div>`;
+  if (s.stage <= 2) {
+    html += `<form id="f" autocomplete="off"><input id="g" placeholder="${s.stage===1?'Your answer':'Second try'}" autocapitalize="words" autocorrect="off" spellcheck="false">
+      <div class="row"><button class="btn sec" type="button" id="skip">${s.stage===1?'Hint please':'Show choices'}</button><button class="btn pri" type="submit">Submit</button></div></form>`;
+  } else {
+    html += `<div class="choices" id="ch">` + shuffledChoices(clue, day*10+s.i).map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join("") + `</div>`;
+  }
+  html += `</div>`;
+  $("main").innerHTML = html;
+
+  if (s.stage <= 2) {
+    const inp=$("g"); setTimeout(()=>inp.focus(),50);
+    $("f").onsubmit = e => {
+      e.preventDefault();
+      if (!inp.value.trim()) return;
+      if (isRight(inp.value, clue)) return finish(s.stage===1?3:2);
+      advanceStage(inp);
+    };
+    $("skip").onclick = () => advanceStage(null);
+  } else {
+    [...$("ch").children].forEach(b => b.onclick = () => {
+      const ok = b.dataset.o === clue.a;
+      [...$("ch").children].forEach(x => { x.disabled=true; if (x.dataset.o===clue.a) x.classList.add("right"); });
+      if (!ok) b.classList.add("wrong");
+      setTimeout(()=>finish(ok?1:0), 700);
+    });
+  }
+}
+
+function advanceStage(inp){
+  const s=state();
+  if (inp) { inp.parentElement.parentElement.classList.add("shake"); }
+  setTimeout(()=>{ s.stage++; save(); render(); }, inp ? 350 : 0);
+}
+
+function finish(points){
+  const s=state();
+  s.results.push(points); s.last=points; save(); render();
+}
+
+function renderFeedback(){
+  const s=state(), clue=CHAINS[day].clues[s.i], p=s.last;
+  const msg = p===3 ? "Nailed it, first try. +3" : p===2 ? "Got it with the hint. +2" : p===1 ? "Got it from the choices. +1" : "Not this time.";
+  const nextLbl = s.i===6 ? "See the full trail" : "Next clue →";
+  const lead = s.i<6 ? `<div class="fb" style="color:var(--mute);font-size:14px">Next clue follows from <b style="color:var(--ink)">${esc(clue.a)}</b>.</div>` : "";
+  $("main").innerHTML = `<div class="card"><div class="meta">Clue ${s.i+1} of 7</div><div class="clue">${esc(clue.c)}</div>
+    <div class="fb"><span class="${p?'ok':'no'}">${msg}</span><span class="ans">${esc(clue.a)}</span></div>${lead}
+    <form id="n" style="margin-top:16px"><button class="btn pri" type="submit">${nextLbl}</button></form></div>`;
+  $("n").onsubmit = e => { e.preventDefault(); s.last=null; if (s.i<6){ s.i++; s.stage=1; } save(); render(); };
+  setTimeout(()=>{ const b=document.querySelector("#n button"); b && b.focus(); },50);
+}
+
+function renderEnd(){
+  const s=state(), ch=CHAINS[day];
+  const total = s.results.reduce((a,b)=>a+b,0);
+  const sq = {3:"🟩",2:"🟨",1:"🟧",0:"⬛"};
+  const shareText = `Through Line · Day ${day+1}\n${s.results.map(r=>sq[r]).join("")}  ${total}/21`;
+  $("main").innerHTML = `<div class="card end">
+    <div class="meta">Trail complete</div>
+    <h2>${esc(ch.title)}</h2>
+    <div class="score"><b>${total}</b> / 21</div>
+    <ol class="path">${ch.clues.map((c,k)=>`<li class="s${s.results[k]}"><div class="pa">${esc(c.a)}</div><div class="pc">${esc(c.c)}</div></li>`).join("")}</ol>
+    <div class="share" id="sh">${esc(shareText)}</div>
+    <div class="row"><button class="btn pri" id="cp">Copy result</button><button class="btn sec" id="rs">Replay</button></div>
+  </div>`;
+  $("cp").onclick = async () => {
+    try { await navigator.clipboard.writeText(shareText); $("cp").textContent="Copied!"; }
+    catch(e){ $("cp").textContent="Long-press the box to copy"; }
+  };
+  $("rs").onclick = () => { delete store[day]; save(); render(); };
+}
+
+render();
+
+// Offline support: only when running as its own website (not inside a Claude artifact).
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(window.claude && window.claude.use)) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
