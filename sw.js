@@ -5,7 +5,7 @@
 // WHEN YOU CHANGE ANY FILE: bump VERSION below (v1 -> v2 ...). That is how phones
 // learn there is an update. They download it in the background and use it the
 // next time the app is opened.
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = "throughline-" + VERSION;
 
 const FILES = [
